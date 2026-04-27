@@ -69,24 +69,32 @@ class MacroProcessor:
             MDT2.append((mdtc, f"{name} {', '.join(args)}"))
             mdtc += 1
 
-            try:
-                mnt_entry = next(m for m in self.MNT if m[1] == name)
-                start_index = mnt_entry[2]
-                j = start_index + 1
+            found = False
 
-                while j < len(self.MDT) and self.MDT[j][1] != "MEND":
-                    line = self.MDT[j][1]
-                    line = line.replace("&ARG1", args[0]).replace("&ARG2", args[1])
+            for m in self.MNT:
+                if m[1] == name:
+                    mnt_entry = m
+                    found = True
+                    break
 
-                    MDT2.append((mdtc, line))
-                    mdtc += 1
-                    j += 1
-
-                MDT2.append((mdtc, "MEND"))
-                mdtc += 1
-
-            except StopIteration:
+            if not found:
                 continue
+
+            start_index = mnt_entry[2]
+            j = start_index + 1
+
+            while j < len(self.MDT) and self.MDT[j][1] != "MEND":
+                line = self.MDT[j][1]
+
+                line = line.replace("&ARG1", args[0])
+                line = line.replace("&ARG2", args[1])
+
+                MDT2.append((mdtc, line))
+                mdtc += 1
+                j += 1
+
+            MDT2.append((mdtc, "MEND"))
+            mdtc += 1
 
         MDT2.append((mdtc, "DATA1 DC F'9'"))
         mdtc += 1
